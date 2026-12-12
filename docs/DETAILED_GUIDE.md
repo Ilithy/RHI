@@ -180,6 +180,7 @@ The list on the left is used by Classic+ and Tabs. Spotlight shows the same game
   - **Artwork** (Spotlight only)
   - **Discussion / Instructions** and **View Notes** (when the mod has them)
   - **Create Desktop Shortcut**
+  - **Uninstall game…** ([what it does](#uninstalling-a-game))
 - **Select several games** with Ctrl or Shift click (Classic+ and Tabs), then right-click to add them all to a collection or remove them from one.
 
 ## The game page
@@ -421,6 +422,22 @@ RHI checks the folders when it starts, on Refresh and when you click **Scan now*
 - If components are installed, tick **Also uninstall all RHI-managed components from game folder** to remove them. Otherwise they stay in the game folder and RHI stops updating them.
 - To bring a game back: Settings → Tools & Maintenance → **Game library** → **Removed games**, then **Restore**.
 - A game you added yourself is deleted instead; add it again to get it back.
+
+## Uninstalling a game
+
+Right-click a game and choose **Uninstall game…** to uninstall the game itself.
+
+**Steam games**: RHI does everything. It closes Steam if it's open, uninstalls the game's components, moves the whole game folder (with any mods, screenshots and saves in it) to the Recycle Bin and opens Steam again. Empty the bin to free the space; Windows asks first if the folder is too big for it. Tick **Let Steam uninstall it instead** to use Steam's own uninstall. RHI also leaves it to Steam while a Steam game is running, or when two games share a folder.
+
+**Other stores**:
+
+1. RHI shows what will happen. **Delete what's left in the game folder** is ticked; untick it to keep mods, screenshots and saves that are stored there.
+2. GOG and Xbox games are uninstalled straight away. For Epic, EA app, Ubisoft Connect, Battle.net and Rockstar, the store or the game's uninstaller opens and asks you to confirm. If you cancel there, nothing changes in RHI.
+3. Once the game is gone, RHI uninstalls its components, takes the game off the list and moves what's left of the folder to the Recycle Bin.
+
+- Keep RHI open until it's done. RHI waits up to 30 minutes; right-click the game and choose **Stop waiting for the uninstall** to end that sooner.
+- The folder is kept if another game uses it, or if the game's files are still there.
+- Your RHI settings and notes for the game are kept in case you install it again.
 
 ## Renaming, hiding and favourites
 

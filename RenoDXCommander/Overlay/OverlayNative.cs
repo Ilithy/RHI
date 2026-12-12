@@ -111,6 +111,24 @@ internal static class OverlayNative
         return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted && !File.Exists(path);
     }
 
+    /// <summary>
+    /// Moves a folder to the Recycle Bin. Windows asks first when it's too big for the bin or the drive has none, since
+    /// it would then be deleted for good. True when it's gone.
+    /// </summary>
+    internal static bool RecycleFolder(string path, IntPtr owner)
+    {
+        const uint FO_DELETE = 3;
+        const ushort FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400, FOF_WANTNUKEWARNING = 0x4000;
+        var op = new SHFILEOPSTRUCT
+        {
+            hwnd = owner, // so Windows' question can't end up behind RHI
+            wFunc = FO_DELETE,
+            pFrom = path.TrimEnd('\\') + "\0\0",
+            fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_ALLOWUNDO | FOF_NOERRORUI | FOF_WANTNUKEWARNING,
+        };
+        return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted && !Directory.Exists(path);
+    }
+
     /// <summary>QUERY_USER_NOTIFICATION_STATE: 3 = a Direct3D app is running in exclusive fullscreen.</summary>
     [DllImport("shell32.dll")]
     internal static extern int SHQueryUserNotificationState(out int state);

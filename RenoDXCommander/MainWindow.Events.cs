@@ -806,6 +806,10 @@ public sealed partial class MainWindow
         shortcutItem.Click += async (s, ev) => await CreateDesktopShortcutAsync(card);
         menu.Items.Add(shortcutItem);
 
+        // ── Uninstall game (the store's own uninstall, then RHI's clean-up) ──
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(BuildUninstallGameItem(card));
+
         menu.ShowAt(anchor);
     }
 

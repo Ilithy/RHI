@@ -121,6 +121,7 @@ RHI.Cli settings set --language fr --restart # change global settings (--languag
 RHI.Cli game hide|unhide|pin|unpin "<game>"  # hide/unhide or pin/unpin a game
 RHI.Cli game launch-args "<game>" [--set "<args>" | --clear]
 RHI.Cli game remove "<game>" [--uninstall-components]      # take a game out of RHI
+RHI.Cli game uninstall "<game>" [--keep-folder] [--ask-in-steam] --force    # uninstall the game itself, often with no further question (only when the user asked for it)
 RHI.Cli game set-folder "<game>" "<path>" [--move-mods]    # change its install folder
 RHI.Cli game reset-folder "<game>" [--move-mods]           # back to the detected folder
 RHI.Cli game overrides "<game>" [--exe <path>|auto] [--api dx12|vulkan|auto] [--bitness 32|64|auto]

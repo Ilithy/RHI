@@ -41,6 +41,16 @@ public static class SteamUpdateBlocker
         return null;
     }
 
+    /// <summary>Another app manifest in the same library that uses the game's folder (two Steam games can share one), or null.</summary>
+    internal static string? FindOtherAppManifest(string root, string ownManifest)
+    {
+        var steamapps = Path.GetDirectoryName(ownManifest);
+        if (steamapps == null || !Directory.Exists(steamapps)) return null;
+        var installDir = Path.GetFileName(root.TrimEnd('\\', '/'));
+        return Directory.EnumerateFiles(steamapps, "appmanifest_*.acf")
+            .FirstOrDefault(f => !f.Equals(ownManifest, StringComparison.OrdinalIgnoreCase) && InstallDirMatches(f, installDir));
+    }
+
     private static bool InstallDirMatches(string acfPath, string installDir)
     {
         try

@@ -48,9 +48,9 @@ public static partial class McpServer
             case "rhi_edit_game":
             {
                 var action = Text("action")?.ToLowerInvariant();
-                if (action is not ("remove" or "set-folder" or "reset-folder")) return (null, InstallTimeout, "Invalid 'action'. Use: remove, set-folder, reset-folder.");
+                if (action is not ("remove" or "uninstall" or "set-folder" or "reset-folder")) return (null, InstallTimeout, "Invalid 'action'. Use: remove, uninstall, set-folder, reset-folder.");
                 if ((Missing("game") ?? (action == "set-folder" ? Missing("path") : null)) is { } error) return (null, InstallTimeout, error);
-                return (Request($"game-{action}", Options("uninstall-components", "move-mods", "force"), value: action == "set-folder" ? Text("path") : null),
+                return (Request($"game-{action}", Options("uninstall-components", "keep-folder", "ask-in-steam", "move-mods", "force"), value: action == "set-folder" ? Text("path") : null),
                         InstallTimeout, null);
             }
 
@@ -121,14 +121,16 @@ public static partial class McpServer
             ("game", "string", "Optional: also rescan this one game's folder (engine, API, DLSS files)", false),
             ("store", "string", "Optional store", false),
             ("full", "boolean", "Full Refresh: drop every cache and scan every game again (slow; not with 'game')", false)));
-        yield return Tool("rhi_edit_game", "Remove a game from RHI, or change its install folder. Replies 'needs_confirmation' when installed mods would be left behind.", Schema(
-            ("action", "string", "One of: remove, set-folder, reset-folder (back to the detected folder)", true),
+        yield return Tool("rhi_edit_game", "Remove a game from RHI, uninstall it from the PC through its store, or change its install folder. Replies 'needs_confirmation' before an uninstall and when installed mods would be left behind.", Schema(
+            ("action", "string", "One of: remove (only from RHI's list), uninstall (the game itself, through its store), set-folder, reset-folder (back to the detected folder)", true),
             ("game", "string", "Game name", true),
             ("store", "string", "Optional store", false),
             ("path", "string", "set-folder only: full path of the game folder or its .exe", false),
             ("move-mods", "boolean", "set-folder / reset-folder: move the mods RHI installed to the new folder", false),
             ("uninstall-components", "boolean", "remove: uninstall the game's components first", false),
-            ("force", "boolean", "Go ahead and leave installed mods where they are", false)));
+            ("keep-folder", "boolean", "uninstall: leave what's left in the game folder instead of moving it to the Recycle Bin", false),
+            ("ask-in-steam", "boolean", "uninstall, Steam games: let Steam uninstall the game and ask the user, instead of RHI doing it without another question", false),
+            ("force", "boolean", "Go ahead: leave installed mods where they are, or uninstall the game (only with the user's OK)", false)));
         yield return Tool("rhi_game_overrides", "Read or set a game's launch executable, graphics API and bitness overrides. Without exe, api or bitness it only reads them.", Schema(
             ("game", "string", "Game name", true),
             ("store", "string", "Optional store", false),

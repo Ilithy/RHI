@@ -153,6 +153,9 @@ public class ControlSettingsTests
         var folder = Cli("game", "set-folder", "Control", @"D:\Games\Control", "--move-mods");
         Assert.Equal(("game-set-folder", @"D:\Games\Control", "true"), (folder.Command, folder.Value, folder.Options!["move-mods"]));
         Assert.Equal("true", Cli("game", "remove", "Control", "--uninstall-components").Options!["uninstall-components"]);
+        var uninstall = Cli("game", "uninstall", "Control", "--keep-folder", "--ask-in-steam", "--force");
+        Assert.Equal(("game-uninstall", "true", "true"), (uninstall.Command, uninstall.Options!["keep-folder"], uninstall.Options["force"]));
+        Assert.Equal("true", uninstall.Options["ask-in-steam"]);
         Assert.Equal("dx12", Cli("game", "overrides", "Control", "--api", "dx12").Options!["api"]);
         Assert.Equal("game-reset-folder", Cli("game", "reset-folder", "Control").Command);
         Assert.Equal("true", Cli("refresh", "--full").Options!["full"]);
@@ -212,6 +215,10 @@ public class ControlSettingsTests
 
         var (folder, _) = await Mcp("rhi_edit_game", new JsonObject { ["action"] = "set-folder", ["game"] = "Control", ["path"] = @"D:\Control", ["move-mods"] = true });
         Assert.Equal(("game-set-folder", @"D:\Control", "true"), (folder!.Command, folder.Value, folder.Options!["move-mods"]));
+
+        var (gone, _) = await Mcp("rhi_edit_game", new JsonObject { ["action"] = "uninstall", ["game"] = "Control" });
+        Assert.Equal("game-uninstall", gone!.Command);
+        Assert.False(gone.Options?.ContainsKey("force") == true);
 
         Assert.Equal("refresh", (await Mcp("rhi_refresh", new JsonObject())).Sent!.Command);
         Assert.Equal("addons", (await Mcp("rhi_addons", new JsonObject { ["game"] = "Control" })).Sent!.Command);

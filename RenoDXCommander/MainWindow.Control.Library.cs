@@ -1,5 +1,5 @@
 // MainWindow.Control.Library.cs -- control pipe commands that change the game list or what RHI knows about a game:
-// refresh, game-remove, game-set-folder, game-reset-folder, game-overrides. Plus the gate and game lookup that the
+// refresh, game-remove, game-uninstall, game-set-folder, game-reset-folder, game-overrides. Plus the gate and game lookup that the
 // other MainWindow.Control.*.cs partials share.
 
 using System.Text.Json.Nodes;
@@ -11,7 +11,7 @@ namespace RenoDXCommander;
 public sealed partial class MainWindow
 {
     private static bool IsSettingsGameCommand(string command) => command is
-        "refresh" or "game-remove" or "game-set-folder" or "game-reset-folder" or "game-overrides" or
+        "refresh" or "game-remove" or "game-uninstall" or "game-set-folder" or "game-reset-folder" or "game-overrides" or
         "custom-dll-list" or "custom-dll-install" or "custom-dll-uninstall" or "component-config" or
         "reshade-settings" or "reshade-write-all" or "optiscaler-settings" or "addons" or
         "tune-list" or "tune-options" or "tune-preset" or "tune" or "untune" or
@@ -22,6 +22,7 @@ public sealed partial class MainWindow
     {
         "refresh" => RunRefreshForControlAsync(request),
         "game-remove" => RunGameRemoveForControlAsync(request),
+        "game-uninstall" => RunGameUninstallForControlAsync(request),
         "game-set-folder" => RunGameSetFolderForControlAsync(request),
         "game-reset-folder" => RunGameResetFolderForControlAsync(request),
         "game-overrides" => RunGameOverridesForControlAsync(request),
@@ -174,6 +175,53 @@ public sealed partial class MainWindow
                 ["uninstalled"] = JsonNames(installed.Except(left)),
                 ["leftInFolder"] = JsonNames(left),
                 ["undo"] = manual ? "Add the game again (game add)." : "Settings › Tools & Maintenance › Removed games.",
+            });
+        });
+    }
+
+    // ── Uninstall a game ──────────────────────────────────────────────────────
+
+    /// <summary>Game menu › Uninstall game…: replies once the store's uninstall has started; RHI cleans up when the game is gone.</summary>
+    private async Task<ControlReply> RunGameUninstallForControlAsync(ControlRequest request)
+    {
+        var (card, error) = await FindControlGameAsync(request, needsFolder: false);
+        if (error != null) return error;
+        if (ControlGameBusy(card) is { } busy) return busy;
+        if (_gameUninstalls.ContainsKey(MainViewModel.DisplayModeKey(card)))
+            return ControlErrors.Refused($"RHI is already waiting for {card.GameName} to be uninstalled.");
+        if (await UninstallGameBlockAsync(card) is { } blocked) return ControlErrors.Refused(blocked);
+
+        return await RunGatedControlChangeAsync($"game-uninstall {card.GameName}", async () =>
+        {
+            var root = ViewModel.StoreFolderOf(card);
+            var plan = await Task.Run(() => GameUninstalls.FindPlan(card.DetectedGame, card.Source ?? "", card.GameName, root));
+            if (plan == null)
+                return ControlErrors.Refused($"RHI couldn't find an uninstaller for {card.GameName}, so nothing was changed.",
+                    "Uninstall it where it was installed from; 'game remove' takes it off RHI's list.");
+            bool keepFolder = ControlCommands.OptFlag(request.Options, "keep-folder");
+            // Steam: RHI does it all, unless the folder has to stay or Steam should ask the user
+            bool direct = !keepFolder && !ControlCommands.OptFlag(request.Options, "ask-in-steam") && await CanUninstallDirectlyAsync(card, plan, root);
+            bool asksUser = !direct && !plan.Quiet && plan.Kind != GameUninstallKind.Package;
+            if (!ControlCommands.OptFlag(request.Options, "force"))
+                return ControlErrors.NeedsConfirmation("uninstalls_game",
+                    direct ? $"RHI uninstalls {card.GameName} without another question: its components go, and the whole folder '{root}' (with any mods, screenshots and saves in it) goes to the Recycle Bin. If Steam is open, it closes and opens again."
+                    : (plan.Kind == GameUninstallKind.Package
+                        ? $"Windows uninstalls {card.GameName} straight away, without asking again; saves that aren't in the cloud are deleted with it."
+                        : asksUser ? $"This starts the uninstall of {card.GameName} ({card.Source}); its store or uninstaller asks the user to confirm."
+                        : $"This runs the uninstaller of {card.GameName} ({card.Source}), without another question.")
+                    + $" Once it's gone, RHI uninstalls its components{(keepFolder ? "" : $" and moves what's left in '{root}' (mods, screenshots, saves) to the Recycle Bin")}.",
+                    "Only with the user's OK: pass force: true (or --force) to go ahead; keep-folder (--keep-folder) leaves what's left in the folder; ask-in-steam (--ask-in-steam) lets Steam uninstall a Steam game and ask the user.");
+
+            StartGameUninstall(card, plan, root, deleteFolder: !keepFolder, direct);
+            return ControlReply.Success(new JsonObject
+            {
+                ["game"] = card.GameName,
+                ["store"] = card.Source,
+                ["started"] = true,
+                ["confirmIn"] = !asksUser ? null : plan.Kind == GameUninstallKind.StoreLink ? card.Source : "the game's uninstaller",
+                ["folder"] = root,
+                ["deleteFolder"] = !keepFolder,
+                ["note"] = "RHI cleans up once the game is gone, and must stay open until then. The game is off the list when it's done.",
             });
         });
     }

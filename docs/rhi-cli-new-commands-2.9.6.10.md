@@ -83,6 +83,7 @@ A layout is `off`, `extend`, `duplicate`, `"only <monitor>"` or the name of a sa
 |---|---|
 | `refresh [<game>] [--full]` | Look for new games and components without restarting RHI |
 | `game remove <game> [--uninstall-components] [--force]` | Remove a game from RHI |
+| `game uninstall <game> [--keep-folder] [--ask-in-steam] [--force]` | Uninstall the game itself, then clean up after it |
 | `game set-folder <game> <path> [--move-mods] [--force]` | Change a game's folder, and move its mods along |
 | `game reset-folder <game> [--move-mods] [--force]` | Go back to the detected folder |
 | `game overrides <game> [--exe <path>\|auto] [--api dx8..dx12\|vulkan\|opengl\|auto] [--bitness 32\|64\|auto] [--force]` | Show or set the executable, graphics API and bitness |

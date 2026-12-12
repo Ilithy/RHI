@@ -117,6 +117,7 @@ Without options these only read, and list what's available. Every option is chec
 |---|---|
 | `.\RHI.Cli game add <name> <path>` | Manually add a game by folder or `.exe` path (optional `--store <store>`) |
 | `.\RHI.Cli game remove <game> [--uninstall-components] [--force]` | Remove a game from RHI (`--force` leaves installed components in its folder) |
+| `.\RHI.Cli game uninstall <game> [--keep-folder] [--ask-in-steam] [--force]` | Uninstall the game itself. Steam games are uninstalled by RHI (Steam closes and opens again; `--ask-in-steam` lets Steam do it and ask), others by their store or uninstaller. Once it's gone, RHI uninstalls its components, takes it off the list and moves what's left in its folder to the Recycle Bin (`--keep-folder` leaves it). Nothing happens without `--force`; RHI must stay open until it's done |
 | `.\RHI.Cli game set-folder <game> <path> [--move-mods] [--force]` | Change a game's install folder; `--move-mods` takes the installed mods along |
 | `.\RHI.Cli game reset-folder <game> [--move-mods] [--force]` | Go back to the detected install folder |
 | `.\RHI.Cli game overrides <game> [--exe <path>\|auto] [--api dx8..dx12\|vulkan\|opengl\|auto] [--bitness 32\|64\|auto] [--force]` | Read or set the launch executable, graphics API and bitness |

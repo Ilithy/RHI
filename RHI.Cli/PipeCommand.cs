@@ -73,7 +73,7 @@ public partial record PipeCommand(ControlRequest? Request, TimeSpan Timeout, str
                 case "--force":
                     extraOpts["force"] = "true";
                     break;
-                case "--reinstall" or "--restart" or "--full" or "--move-mods" or "--uninstall-components" or "--preset-shaders"
+                case "--reinstall" or "--restart" or "--full" or "--move-mods" or "--uninstall-components" or "--keep-folder" or "--ask-in-steam" or "--preset-shaders"
                     or "--dry-run" or "--reset" or "--delete":
                     extraOpts[args[i][2..]] = "true";
                     break;
@@ -100,7 +100,7 @@ public partial record PipeCommand(ControlRequest? Request, TimeSpan Timeout, str
         bool longRunning = request.Command is "install" or "uninstall" or "update" or "check-updates"
                            or "dlss-quick-apply" or "dlss-swap" or "shaders-deploy" or "driver-check"
                            or "custom-dll-install" or "custom-dll-uninstall" or "reshade-settings" or "optiscaler-settings" or "addons"
-                           or "game-remove" or "game-set-folder" or "game-reset-folder" or "game-overrides"
+                           or "game-remove" or "game-uninstall" or "game-set-folder" or "game-reset-folder" or "game-overrides"
                            || IsLongToolRequest(request.Command);
         var timeout = TimeSpan.FromSeconds(seconds ?? (bulk ? 1800 : longRunning ? 600 : (autoStart ? 90 : 30)));
         return new PipeCommand(request, timeout, null, autoStart);
@@ -245,6 +245,7 @@ public partial record PipeCommand(ControlRequest? Request, TimeSpan Timeout, str
                     "launch-args" => new(v, "game-launch-args", rest[1], store, Value: setValues.LastOrDefault(),
                         Options: flagClear ? new Dictionary<string, string> { ["clear"] = "true" } : null),
                     "remove" => new(v, "game-remove", rest[1], store, Options: options),
+                    "uninstall" => new(v, "game-uninstall", rest[1], store, Options: options),
                     "reset-folder" => new(v, "game-reset-folder", rest[1], store, Options: options),
                     "overrides" => new(v, "game-overrides", rest[1], store, Options: options),
                     _ => null,

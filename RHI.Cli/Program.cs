@@ -90,6 +90,8 @@ public static class Program
                                                 Read, set, or clear per-game launch arguments
           game remove <game> [--uninstall-components] [--force]
                                                 Remove a game from RHI
+          game uninstall <game> [--keep-folder] [--ask-in-steam] [--force]
+                                                Uninstall the game itself and clean up after it (--ask-in-steam: let Steam do it)
           game set-folder <game> <path> [--move-mods] [--force] | game reset-folder <game> [--move-mods]
                                                 Change a game's install folder, or go back to the detected one
           game overrides <game> [--exe <path>|auto] [--api dx8..dx12|vulkan|opengl|auto] [--bitness 32|64|auto] [--force]
@@ -409,7 +411,7 @@ public static class Program
             "report <game>", "driver status | driver check",
             "game hide|unhide|pin|unpin|launch-args <game>",
             "game add <name> <path>",
-            "game remove|reset-folder|overrides <game>", "game set-folder <game> <path>",
+            "game remove|uninstall|reset-folder|overrides <game>", "game set-folder <game> <path>",
             "refresh [<game>] [--full]",
             "custom-dll list [<game>]", "custom-dll install|uninstall <dll> <game>",
             "reshade-settings <game>", "reshade-write-all", "optiscaler-settings <game>", "addons <game>",
